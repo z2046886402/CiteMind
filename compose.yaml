@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: citemind
+      POSTGRES_USER: citemind
+      POSTGRES_PASSWORD: 001808
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.6
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "true"
+      xpack.security.http.ssl.enabled: "false"
+      ELASTIC_PASSWORD: 001808
+    mem_limit: 2g
+    ports:
+      - "127.0.0.1:9200:9200"
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+  frontend:
+    image: node:24-bookworm-slim
+    working_dir: /app
+    environment:
+      VITE_API_BASE: "http://127.0.0.1:8000"
+    ports:
+      - "127.0.0.1:5181:5181"
+    volumes:
+      - ./frontend:/app
+      - frontend-node-modules:/app/node_modules
+    command: ["sh", "-c", "npm ci && npm run dev -- --host 0.0.0.0 --port 5181 --strictPort"]
+volumes:
+  postgres-data:
+  elasticsearch-data:
+  frontend-node-modules:
